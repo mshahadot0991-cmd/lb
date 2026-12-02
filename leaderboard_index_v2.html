@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OTP Leaderboard</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#080d14;--app:#090f17;--panel:#111b25;--panel2:#0e1720;
+  --line:#263541;--text:#e8eef4;--muted:#91a0ae;--green:#35d6ae;
+  --gold:#f5c342;--blue:#2879e8;--shadow:#0008;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:16px 12px;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;transition:background .2s,color .2s}
+body.light{
+  color-scheme:light;--bg:#e9eef3;--app:#f8fafc;--panel:#fff;--panel2:#f1f5f9;
+  --line:#d5dee7;--text:#17212b;--muted:#687786;--green:#087f67;--gold:#b47b00;--shadow:#25384b22;
+}
+button{font:inherit;cursor:pointer}
+.app{max-width:410px;min-height:calc(100vh - 32px);margin:0 auto;background:var(--app);border:1px solid var(--line);border-radius:22px;padding:16px 12px 14px;box-shadow:0 18px 55px var(--shadow);display:flex;flex-direction:column;position:relative;overflow:hidden}
+.top{display:flex;align-items:center;gap:10px;margin:2px 3px 14px}
+.avatar{width:43px;height:43px;border-radius:50%;border:0;background:var(--blue);color:white;display:grid;place-items:center;font-size:20px;font-weight:bold;flex-shrink:0}
+.hello{font-size:12px;color:var(--muted);margin-bottom:3px}
+h1{font-size:15px;letter-spacing:.5px;margin:0;font-weight:800;color:var(--text)}
+.date{font-size:11px;color:var(--muted);margin-top:5px}
+.actions{margin-left:auto;display:flex;gap:7px}
+.action{width:35px;height:35px;border:1px solid var(--green);border-radius:11px;background:transparent;color:var(--green);display:grid;place-items:center;font-size:17px}
+.action:focus-visible,.tab:focus-visible,.avatar:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.profile{display:none;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:12px;margin:0 0 11px;gap:11px;align-items:center}
+.profile.open{display:flex}
+.profile .avatar{width:48px;height:48px}
+.profile-info{min-width:0;flex:1}
+.profile-info strong{display:block;font-size:13px;overflow-wrap:anywhere}
+.profile-info small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.profile-stats{display:flex;gap:8px;margin-top:8px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:7px 9px;flex:1}
+.stat b{display:block;font-size:14px}.stat span{font-size:9px;color:var(--muted)}
+.prize{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px 11px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:10px;color:var(--muted)}
+.prize strong{font-size:12px;color:var(--text);white-space:nowrap}
+.prize em{font-style:normal;color:var(--green);font-weight:bold}
+.ranks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.rank{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:10px 7px;min-height:74px;min-width:0}
+.rank:first-child{border-color:#8a7131}
+.rank small{display:block;color:var(--muted);font-size:9px;font-weight:bold;white-space:nowrap}
+.rank b{display:block;font-size:17px;margin:8px 0 4px;color:var(--gold)}
+.rank:nth-child(2) b{color:#aabaca}.rank:nth-child(3) b{color:#d98c62}.rank:nth-child(4) b{color:var(--text)}
+.rank span{font-size:9px;color:var(--muted);white-space:nowrap}
+.tabs{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:4px;margin:0 0 10px}
+.tab{border:0;background:transparent;color:var(--muted);border-radius:9px;flex:1;padding:11px 5px;font-weight:800;font-size:11px;letter-spacing:.4px}
+.tab.active{background:#123b35;color:#65e4c3}
+body.light .tab.active{background:#d8f5ed;color:#087f67}
+.board{background:var(--panel2);border:1px solid var(--line);border-radius:13px;min-height:95px;padding:19px 12px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7}
+.board strong{color:var(--text)}
+.board-row{display:flex;align-items:center;gap:9px;text-align:left;padding:9px 4px;border-bottom:1px solid var(--line)}
+.board-row:last-child{border:0}
+.place{font-weight:bold;color:var(--gold);width:22px}
+.board-name{flex:1;color:var(--text);font-weight:bold}
+.board-otp{color:var(--green);font-weight:bold}
+.spacer{flex:1;min-height:100px}
+.me{border:1px solid var(--green);border-radius:15px;padding:13px 10px 10px;position:relative;display:flex;align-items:center;gap:9px;background:var(--panel2)}
+.you{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:var(--green);color:#06251e;border-radius:8px;padding:2px 8px;font-size:9px;font-weight:900}
+.meicon{width:38px;height:38px;border-radius:50%;background:var(--blue);color:white;display:grid;place-items:center;font-size:18px;flex-shrink:0}
+.mebody{flex:1;min-width:0}
+.status{font-size:10px;color:var(--muted);margin-bottom:8px}
+.track{height:7px;border-radius:8px;background:var(--line);overflow:hidden}
+.fill{height:100%;width:0%;background:var(--green);border-radius:8px;transition:width .2s}
+.meta{font-size:9px;color:var(--muted);margin-top:6px}
+.count{font-size:20px;font-weight:bold;color:var(--text)}
+.overlay{display:none;position:fixed;inset:0;background:#0009;z-index:5;padding:18px;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.dialog{width:min(100%,360px);background:var(--app);border:1px solid var(--line);border-radius:17px;padding:18px;box-shadow:0 15px 50px #0008}
+.dialog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.dialog h2{font-size:16px;margin:0}
+.close{border:0;background:var(--panel);color:var(--text);border-radius:8px;padding:7px 10px}
+.dialog p{font-size:12px;color:var(--muted);line-height:1.6}
+@media(max-width:350px){body{padding:7px}.app{padding:12px 8px}.rank{padding:9px 5px}.rank small,.rank span{font-size:8px}.rank b{font-size:15px}.prize{font-size:9px}.prize strong{font-size:10px}}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <button class="avatar" id="profileToggle" type="button" aria-label="Show profile" aria-expanded="false">◈</button>
+    <div>
+      <div class="hello">Hi, <strong id="headerName">PLAYER</strong> 👋</div>
+      <h1>TODAY LEADERBOARD</h1>
+      <div class="date" id="todayDate">Daily leaderboard</div>
+    </div>
+    <div class="actions">
+      <button class="action" id="helpButton" type="button" aria-label="Help">?</button>
+      <button class="action" id="themeButton" type="button" aria-label="Toggle dark mode">☀</button>
+    </div>
+  </header>
+
+  <section class="profile" id="profilePanel" aria-live="polite">
+    <div class="avatar">◈</div>
+    <div class="profile-info">
+      <strong id="profileName">PLAYER</strong>
+      <small id="profileId">Telegram profile · Connect bot to load account</small>
+      <div class="profile-stats">
+        <div class="stat"><b id="profileOtp">0</b><span>Today's OTP</span></div>
+        <div class="stat"><b id="profileRank">—</b><span>Current rank</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="prize">
+    <span>🏅 PRIZE POOL TODAY</span>
+    <strong>0.00 <span style="color:var(--muted)">/ 2.10</span> · <em>0 qualified</em></strong>
+  </section>
+  <section class="ranks">
+    <div class="rank"><small>RANK 1</small><b>0.40</b><span>100+ OTP</span></div>
+    <div class="rank"><small>RANK 2</small><b>0.30</b><span>80+ OTP</span></div>
+    <div class="rank"><small>RANK 3</small><b>0.20</b><span>50+ OTP</span></div>
+    <div class="rank"><small>RANK 4-15</small><b>0.10</b><span>40+ OTP</span></div>
+  </section>
+  <nav class="tabs" aria-label="Leaderboard period">
+    <button class="tab active" id="todayTab" type="button" aria-pressed="true">TODAY</button>
+    <button class="tab" id="yesterdayTab" type="button" aria-pressed="false">YESTERDAY</button>
+  </nav>
+  <section class="board" id="board" aria-live="polite">
+    <strong>No OTP yet today.</strong><br>Be the first to reach the board!
+  </section>
+  <div class="spacer"></div>
+  <footer class="me">
+    <span class="you">YOU</span>
+    <div class="meicon">◈</div>
+    <div class="mebody">
+      <div class="status" id="myStatus">No OTP yet today — the board is waiting</div>
+      <div class="track"><div class="fill" id="progress"></div></div>
+      <div class="meta" id="myMeta">0 / 40 OTP</div>
+    </div>
+    <div class="count" id="myCount">0</div>
+  </footer>
+</main>
+
+<div class="overlay" id="helpOverlay" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="dialog">
+    <div class="dialog-head"><h2 id="helpTitle">Leaderboard help</h2><button class="close" id="closeHelp" type="button">Close ✕</button></div>
+    <p><strong>How ranking works</strong><br>Rank 1: 100+ OTP · Rank 2: 80+ OTP · Rank 3: 50+ OTP · Rank 4–15: 40+ OTP.</p>
+    <p>OTP count, prize pool, ranking and Telegram profile will appear here after the website is connected to your bot's live data.</p>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const todayTab=$('todayTab'), yesterdayTab=$('yesterdayTab'), board=$('board');
+function selectTab(which){
+  const today=which==='today';
+  todayTab.classList.toggle('active',today);
+  yesterdayTab.classList.toggle('active',!today);
+  todayTab.setAttribute('aria-pressed',String(today));
+  yesterdayTab.setAttribute('aria-pressed',String(!today));
+  board.innerHTML=today
+    ? '<strong>No OTP yet today.</strong><br>Be the first to reach the board!'
+    : '<strong>Yesterday leaderboard</strong><br>Yesterday results will appear here after connecting the bot data.';
+}
+todayTab.addEventListener('click',()=>selectTab('today'));
+yesterdayTab.addEventListener('click',()=>selectTab('yesterday'));
+
+$('themeButton').addEventListener('click',()=>{
+  const light=document.body.classList.toggle('light');
+  $('themeButton').textContent=light?'☾':'☀';
+  $('themeButton').setAttribute('aria-label',light?'Switch to dark mode':'Switch to light mode');
+  try{localStorage.setItem('lb-theme',light?'light':'dark')}catch(e){}
+});
+try{
+  if(localStorage.getItem('lb-theme')==='light'){
+    document.body.classList.add('light');$('themeButton').textContent='☾';
+    $('themeButton').setAttribute('aria-label','Switch to dark mode');
+  }
+}catch(e){}
+
+$('profileToggle').addEventListener('click',()=>{
+  const panel=$('profilePanel'),open=panel.classList.toggle('open');
+  $('profileToggle').setAttribute('aria-expanded',String(open));
+});
+$('helpButton').addEventListener('click',()=>$('helpOverlay').classList.add('open'));
+$('closeHelp').addEventListener('click',()=>$('helpOverlay').classList.remove('open'));
+$('helpOverlay').addEventListener('click',e=>{if(e.target===$('helpOverlay'))$('helpOverlay').classList.remove('open')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('helpOverlay').classList.remove('open')});
+$('todayDate').textContent=new Intl.DateTimeFormat(undefined,{weekday:'short',day:'2-digit',month:'short'}).format(new Date())+' · Daily leaderboard';
+</script>
+</body>
+</html>
